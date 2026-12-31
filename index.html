@@ -7,11 +7,11 @@
 
 <title>FRONTIER SIX - 3D Action</title>
 
-<!-- ホーム画面・ブラウザ用アイコン -->
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="icon" type="image/png" href="./icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FRONTIER SIX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#081016">
 
 <script type="importmap">
@@ -49,6 +49,7 @@ canvas{display:block;touch-action:none}
 .stage:nth-child(5){background:linear-gradient(120deg,#31583e,#6d8b4e)}
 .stage:nth-child(6){background:linear-gradient(120deg,#442d27,#e05b28)}
 .note{font-size:12px;color:#91a4aa;line-height:1.7;margin-top:20px}
+
 #hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}
 .hudbox{position:absolute;background:var(--glass);border:1px solid var(--line);padding:10px 14px;backdrop-filter:blur(8px)}
 #topLeft{left:18px;top:18px;min-width:190px}
@@ -76,18 +77,111 @@ canvas{display:block;touch-action:none}
 #crosshair:before{width:2px;height:30px}
 #crosshair:after{height:2px;width:30px}
 #message{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-weight:800;letter-spacing:.12em;text-shadow:0 2px 12px #000;font-size:18px;text-align:center;width:90%;pointer-events:none}
-#controls{position:fixed;right:14px;bottom:18px;z-index:3;display:none;gap:8px;align-items:end;pointer-events:auto}
-#mobileMovePad{position:fixed;left:18px;bottom:18px;width:142px;height:142px;z-index:4;display:none;touch-action:none;pointer-events:auto}
-.joy-base{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(8,17,23,.76) 68%);border:2px solid #ffffff65;box-shadow:0 5px 20px #0008;touch-action:none}
-.joy-base:before{content:'';position:absolute;inset:22px;border:1px solid #ffffff30;border-radius:50%}
-#joyStick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:linear-gradient(145deg,#f1d18b,#9b7439);border:2px solid #fff9;box-shadow:0 4px 12px #0009;pointer-events:none;transform:translate(0,0)}
-.ctrl{border:1px solid #ffffff55;background:#071117dd;color:white;padding:13px 16px;border-radius:8px;font-weight:800;touch-action:manipulation}
+
+/* スマホ操作ボタン */
+#controls{
+ position:fixed;
+ right:10px;
+ bottom:12px;
+ z-index:3;
+ display:none;
+ width:clamp(150px,44vw,174px);
+ height:170px;
+ pointer-events:auto;
+}
+
+.ctrl{
+ position:absolute;
+ width:clamp(64px,18vw,76px);
+ height:clamp(64px,18vw,76px);
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:0;
+ color:white;
+ font-size:14px;
+ font-weight:900;
+ letter-spacing:.04em;
+ border:2px solid rgba(255,255,255,.65);
+ background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),rgba(25,42,51,.96) 68%);
+ box-shadow:0 5px 15px #000b,inset 0 2px 5px #ffffff30;
+ touch-action:manipulation;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.ctrl:active{
+ transform:scale(.92);
+ filter:brightness(1.35);
+}
+#mobileFire{
+ top:0;
+ right:0;
+ border-color:#ffbd72;
+ background:radial-gradient(circle at 35% 28%,#ffe2a7,#a64c23 72%);
+}
+#mobileSword{
+ left:0;
+ bottom:0;
+ border-color:#a5e9ff;
+ background:radial-gradient(circle at 35% 28%,#d5f8ff,#24627b 72%);
+}
+#mobileReload{
+ right:0;
+ bottom:0;
+ border-color:#f3d58b;
+ background:radial-gradient(circle at 35% 28%,#fff0b9,#76602c 72%);
+}
+
+/* 大型ジョイスティック */
+#mobileMovePad{
+ position:fixed;
+ left:12px;
+ bottom:14px;
+ width:clamp(140px,39vw,166px);
+ height:clamp(140px,39vw,166px);
+ z-index:4;
+ display:none;
+ touch-action:none;
+ pointer-events:auto;
+}
+.joy-base{
+ position:absolute;
+ inset:7px;
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(8,17,23,.76) 68%);
+ border:2px solid #ffffff65;
+ box-shadow:0 5px 20px #0008;
+ touch-action:none;
+}
+.joy-base:before{
+ content:'';
+ position:absolute;
+ inset:22px;
+ border:1px solid #ffffff30;
+ border-radius:50%;
+}
+#joyStick{
+ position:absolute;
+ left:50%;
+ top:50%;
+ width:62px;
+ height:62px;
+ margin:-31px 0 0 -31px;
+ border-radius:50%;
+ background:linear-gradient(145deg,#f1d18b,#9b7439);
+ border:2px solid #fff9;
+ box-shadow:0 4px 12px #0009;
+ pointer-events:none;
+ transform:translate(0,0);
+}
 #help{position:fixed;left:18px;bottom:18px;color:#d3dfe0;font-size:11px;line-height:1.7;background:#061016a8;padding:8px 12px;z-index:2;pointer-events:none}
 #result{display:none;position:fixed;inset:0;z-index:6;align-items:center;justify-content:center;background:#02080bd9;padding:20px}
 #result .panel{max-width:520px;text-align:center}
 button{font:inherit}
 .mainbtn{background:var(--gold);border:0;color:#15191b;font-weight:900;letter-spacing:.12em;padding:14px 26px;margin-top:18px;cursor:pointer}
 #loadStatus{color:#ffd88a;font-size:12px;margin-top:12px;min-height:18px}
+
 @media(max-width:700px){
  .stagegrid{grid-template-columns:repeat(2,1fr)}
  .stage{min-height:112px}
@@ -95,12 +189,21 @@ button{font:inherit}
  #help{display:none}
  #bottom{bottom:12px;left:50%;transform:translateX(-50%)}
  .weapon{min-width:105px;padding:7px}
- #controls{display:flex;right:10px;bottom:18px;flex-wrap:wrap;max-width:44%;justify-content:flex-end}
- #mobileMovePad{display:block;left:10px;bottom:12px;width:132px;height:132px}
- .ctrl{padding:12px}
+ #controls{display:block;right:8px;bottom:10px}
+ #mobileMovePad{display:block;left:8px;bottom:10px}
  #topLeft{left:8px;top:8px;min-width:150px}
  #topRight{right:8px;top:8px}
  #bossHud{top:91px;width:72vw}
+}
+
+/* 高さの小さいスマホ横画面 */
+@media(max-width:700px) and (max-height:430px){
+ #controls{transform:scale(.88);transform-origin:bottom right;bottom:5px;right:5px}
+ #mobileMovePad{transform:scale(.88);transform-origin:bottom left;bottom:5px;left:5px}
+ #bottom{bottom:5px}
+ #topLeft{top:5px}
+ #topRight{top:5px}
+ #bossHud{top:70px}
 }
 </style>
 </head>
@@ -127,7 +230,7 @@ button{font:inherit}
 
   <div class="note">
    操作：WASD／矢印で画面基準の上下左右移動 / マウスまたはタッチの左右ドラッグで視点回転 / 左クリック 銃 / 右クリック 剣 / R リロード / Shift ダッシュ<br>
-   銃は6発装填式。弾切れ後はRキーで約2秒のリロードが必要です。剣は弾薬を消費しません。<br>
+   銃は6発装填式。残弾がある場合でもRキーでリロードできます。剣は弾薬を消費しません。<br>
    敵を8体撃破 → 中ボス2体撃破 → 最終ボス撃破でステージクリア。
   </div>
  </div>
@@ -220,11 +323,7 @@ let phase='grunts',gruntWave=1,bossEnemy=null,transitionLock=false;
 
 let bgmAudio=null;
 let currentBGM='';
-
-// 勝敗BGM用
 let resultAudio=null;
-
-// ボス攻撃用エフェクト
 let bossEffects=[];
 
 function changeBGM(file){
@@ -253,12 +352,9 @@ function stopBGM(){
  currentBGM='';
 }
 
-// 勝利・敗北時の専用サウンドを再生
 function playResultSound(file){
- // 戦闘BGMを停止
  stopBGM();
 
- // 前回の結果音が残っていれば停止
  if(resultAudio){
   resultAudio.pause();
   resultAudio.currentTime=0;
@@ -278,7 +374,6 @@ function playResultSound(file){
  }
 }
 
-// 結果音を停止
 function stopResultSound(){
  if(resultAudio){
   resultAudio.pause();
@@ -482,7 +577,9 @@ function spawnGrunt(type,x,z){
   }
 
   box(group,.62,1.18,-.35,.18,.18,.85,metalMat);
-  attackRange=25;damage=9;
+
+  // ロボットは中距離の予告付き範囲攻撃を使用
+  attackRange=19;damage=9;
 
  }else{
   hpValue=4;speed=1.75+Math.random()*.35;
@@ -506,7 +603,16 @@ function spawnGrunt(type,x,z){
  enemies.push({
   group,hp:hpValue,maxHp:hpValue,speed,attack:1+Math.random(),hit:0,
   alive:true,name:type==='monster'?'WILD MONSTER':type==='robot'?'COMBAT ROBOT':'HOSTILE SOLDIER',
-  type,kind:'grunt',attackRange,damage,ranged:type==='robot'
+  type,kind:'grunt',attackRange,damage,
+  ranged:false,
+
+  // ロボット範囲攻撃用の状態
+  attackMode:'idle',
+  attackTimer:0,
+  attackDirection:new THREE.Vector3(0,0,1),
+  attackOrigin:new THREE.Vector3(),
+  attackVisual:null,
+  attackHit:false
  });
 }
 
@@ -653,7 +759,7 @@ function spawnBoss(type){
  }else if(type==='warMech'){
   name='IRON TITAN';maxHp=42;speed=1.15;damage=20;scale=1.35;x=0;z=-18;
  }else{
-  name='THE COLOSSAL ABYSS';maxHp=300;speed=1.5;damage=26;scale=1.85;x=0;z=-23;
+  name='THE COLOSSAL ABYSS';maxHp=150;speed=1.5;damage=26;scale=1.85;x=0;z=-23;
  }
 
  changeBGM(type==='final'?'last.mp3':'boss.mp3');
@@ -797,11 +903,14 @@ function sfx(name){
  else if(name==='bossSwing'){noise(.4,.22,600,'lowpass');tone(65,.3,'sawtooth',.13,-35);}
  else if(name==='beam'){tone(160,.7,'sawtooth',.1,400);}
  else if(name==='flame'){noise(.55,.22,900,'lowpass');}
+ else if(name==='robotCharge'){tone(260,.22,'sawtooth',.06,120);}
+ else if(name==='robotFire'){tone(115,.18,'square',.09,-60);noise(.12,.1,1200);}
 }
 
 // 武器・攻撃処理
 function reload(){
- if(!gameRunning||weapon!=='gun'||reloading||ammo===6)return;
+ // 残弾が0～5発ならリロード可能
+ if(!gameRunning||weapon!=='gun'||reloading||ammo>=maxAmmo)return;
 
  reloading=true;reloadEnd=performance.now()+2000;
  sfx('reload');say('RELOADING');updateHUD();
@@ -937,7 +1046,9 @@ function damageEnemy(e,n){
  }
 
  if(e.hp<=0){
-  e.alive=false;scene.remove(e.group);
+  e.alive=false;
+  clearGruntAttackVisual(e);
+  scene.remove(e.group);
 
   if(e.kind==='boss'){
    sfx('bossDeath');
@@ -1064,6 +1175,128 @@ function updateHostileShots(dt){
    hostileShots.splice(i,1);
   }
  }
+}
+
+// 雑魚ロボットの範囲攻撃予告
+function clearGruntAttackVisual(e){
+ if(!e.attackVisual)return;
+
+ scene.remove(e.attackVisual);
+
+ e.attackVisual.traverse(o=>{
+  if(o.isMesh){
+   o.geometry.dispose();
+
+   if(Array.isArray(o.material)){
+    o.material.forEach(m=>m.dispose());
+   }else if(o.material){
+    o.material.dispose();
+   }
+  }
+ });
+
+ e.attackVisual=null;
+}
+
+function createGruntRobotTelegraph(e){
+ clearGruntAttackVisual(e);
+
+ const length=18;
+ const width=3.4;
+
+ const group=new THREE.Group();
+ group.position.copy(e.attackOrigin);
+ group.position.y=.13;
+ group.rotation.y=Math.atan2(-e.attackDirection.x,-e.attackDirection.z);
+
+ const outer=new THREE.Mesh(
+  new THREE.PlaneGeometry(width+.9,length),
+  new THREE.MeshBasicMaterial({
+   color:0xff3b27,
+   transparent:true,
+   opacity:.2,
+   side:THREE.DoubleSide,
+   depthWrite:false
+  })
+ );
+ outer.rotation.x=-Math.PI/2;
+ outer.position.z=-length/2;
+ group.add(outer);
+
+ const inner=new THREE.Mesh(
+  new THREE.PlaneGeometry(width,length),
+  new THREE.MeshBasicMaterial({
+   color:0xff4b2b,
+   transparent:true,
+   opacity:.38,
+   side:THREE.DoubleSide,
+   depthWrite:false
+  })
+ );
+ inner.rotation.x=-Math.PI/2;
+ inner.position.z=-length/2;
+ group.add(inner);
+
+ // 攻撃範囲の両端にラインを表示
+ const lineMaterial=new THREE.LineBasicMaterial({
+  color:0xffb16a,
+  transparent:true,
+  opacity:.95
+ });
+
+ for(const x of [-width/2,width/2]){
+  const points=[
+   new THREE.Vector3(x,.025,0),
+   new THREE.Vector3(x,.025,-length)
+  ];
+  const geometry=new THREE.BufferGeometry().setFromPoints(points);
+  group.add(new THREE.Line(geometry,lineMaterial.clone()));
+ }
+
+ // 先端の境界ライン
+ const endGeometry=new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-width/2,.025,-length),
+  new THREE.Vector3(width/2,.025,-length)
+ ]);
+ group.add(new THREE.Line(endGeometry,lineMaterial.clone()));
+
+ scene.add(group);
+ e.attackVisual=group;
+}
+
+// ロボットの攻撃開始
+function beginGruntRobotAttack(e){
+ e.attackMode='windup';
+ e.attackTimer=.85;
+ e.attackHit=false;
+
+ e.attackOrigin.copy(e.group.position);
+ e.attackDirection.copy(player.position)
+  .sub(e.group.position)
+  .setY(0)
+  .normalize();
+
+ if(e.attackDirection.lengthSq()<.01)e.attackDirection.set(0,0,1);
+
+ e.group.rotation.y=Math.atan2(-e.attackDirection.x,-e.attackDirection.z);
+
+ createGruntRobotTelegraph(e);
+ say('WARNING — ROBOT ATTACK!');
+ sfx('robotCharge');
+}
+
+// ロボットの直線攻撃範囲判定
+function gruntRobotAttackHitsPlayer(e){
+ const dx=player.position.x-e.attackOrigin.x;
+ const dz=player.position.z-e.attackOrigin.z;
+
+ const along=dx*e.attackDirection.x+dz*e.attackDirection.z;
+ const side=Math.abs(dx*e.attackDirection.z-dz*e.attackDirection.x);
+
+ const attackLength=18;
+ const halfWidth=1.7;
+
+ return along>0&&along<attackLength&&side<halfWidth;
 }
 
 // ボス攻撃エフェクト
@@ -1543,6 +1776,94 @@ function updateEnemies(dt){
    continue;
   }
 
+  // ロボット：予告付きの直線範囲攻撃
+  if(e.type==='robot'){
+   e.group.rotation.y=Math.atan2(-dx,-dz);
+
+   if(e.attackMode==='idle'){
+    e.attack-=dt;
+
+    if(d>13){
+     e.group.position.x+=(dx/Math.max(d,.001))*e.speed*dt;
+     e.group.position.z+=(dz/Math.max(d,.001))*e.speed*dt;
+    }else if(d<8){
+     e.group.position.x-=(dx/Math.max(d,.001))*e.speed*.7*dt;
+     e.group.position.z-=(dz/Math.max(d,.001))*e.speed*.7*dt;
+    }
+
+    if(d<19&&e.attack<=0){
+     beginGruntRobotAttack(e);
+    }
+
+   }else if(e.attackMode==='windup'){
+    e.attackTimer-=dt;
+
+    // 攻撃前に上半身を少し後ろへ引く動作
+    const progress=1-Math.max(0,e.attackTimer)/.85;
+    e.group.rotation.x=-.12*Math.sin(progress*Math.PI);
+    e.group.position.y=.08*Math.sin(progress*Math.PI);
+
+    if(e.attackVisual){
+     e.attackVisual.children.forEach((o,i)=>{
+      if(o.material&&o.material.opacity!==undefined){
+       o.material.opacity=(i===0?.18:.34)+Math.sin(performance.now()*.012)*.08;
+      }
+     });
+    }
+
+    if(e.attackTimer<=0){
+     e.attackMode='active';
+     e.attackTimer=.22;
+     e.group.rotation.x=0;
+     e.group.position.y=0;
+
+     if(e.attackVisual){
+      e.attackVisual.children.forEach(o=>{
+       if(o.material&&o.material.opacity!==undefined)o.material.opacity=.75;
+      });
+     }
+
+     sfx('robotFire');
+     say('ROBOT FIRE!');
+    }
+
+   }else if(e.attackMode==='active'){
+    e.attackTimer-=dt;
+
+    if(!e.attackHit){
+     if(gruntRobotAttackHitsPlayer(e)){
+      hurtPlayer(e.damage);
+      e.attackHit=true;
+      spawnBurst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xff633c);
+     }
+    }
+
+    if(e.attackTimer<=0){
+     clearGruntAttackVisual(e);
+     e.attackMode='recovery';
+     e.attackTimer=1.45;
+     e.group.position.y=0;
+     e.group.rotation.x=0;
+    }
+
+   }else if(e.attackMode==='recovery'){
+    e.attackTimer-=dt;
+
+    if(e.attackTimer<=0){
+     e.attackMode='idle';
+     e.attack=1.0+Math.random()*.5;
+    }
+   }
+
+   if(e.hit>0){
+    e.hit-=dt;
+    e.group.scale.lerp(new THREE.Vector3(1,1,1),dt*8);
+   }
+
+   continue;
+  }
+
+  // モンスター・兵士の通常AI
   if(d>.001){
    e.group.rotation.y=Math.atan2(-dx,-dz);
 
@@ -1550,15 +1871,6 @@ function updateEnemies(dt){
     const rush=e.attack<.45?1.9:1;
     e.group.position.x+=(dx/d)*e.speed*rush*dt;
     e.group.position.z+=(dz/d)*e.speed*rush*dt;
-
-   }else if(e.type==='robot'){
-    if(d>13){
-     e.group.position.x+=(dx/d)*e.speed*dt;
-     e.group.position.z+=(dz/d)*e.speed*dt;
-    }else if(d<8){
-     e.group.position.x-=(dx/d)*e.speed*.7*dt;
-     e.group.position.z-=(dz/d)*e.speed*.7*dt;
-    }
 
    }else if(d>e.attackRange*.85){
     e.group.position.x+=(dx/d)*e.speed*dt;
@@ -1569,17 +1881,8 @@ function updateEnemies(dt){
   e.attack-=dt;
 
   if(e.attack<=0){
-   if(e.ranged){
-    if(d<30){
-     const origin=e.group.position.clone().add(new THREE.Vector3(0,1.7,0));
-     spawnHostileShot(origin,player.position.clone().add(new THREE.Vector3(0,1,0)),e.damage,false);
-    }
-    e.attack=2.2+Math.random()*.5;
-
-   }else{
-    if(d<e.attackRange)hurtPlayer(e.damage);
-    e.attack=e.type==='monster'?1.25:1.5;
-   }
+   if(d<e.attackRange)hurtPlayer(e.damage);
+   e.attack=e.type==='monster'?1.25:1.5;
   }
 
   if(e.hit>0){
@@ -1594,7 +1897,7 @@ function update(dt,now){
  if(!gameRunning)return;
 
  if(reloading&&now>=reloadEnd){
-  ammo=6;reloading=false;say('RELOADED');updateHUD();
+  ammo=maxAmmo;reloading=false;say('RELOADED');updateHUD();
  }
 
  attackCooldown=Math.max(0,attackCooldown-dt);
@@ -1749,7 +2052,6 @@ function endGame(win){
  gameRunning=false;
  $('#bossHud').style.display='none';
 
- // 勝敗に応じて専用BGMを再生
  if(win){
   playResultSound('win.mp3');
  }else{
@@ -1773,9 +2075,10 @@ function startGame(index){
  $('#result').style.display='none';
  $('#hud').style.display='block';
 
- $('#controls').style.display=innerWidth<=700?'flex':'none';
+ $('#controls').style.display=innerWidth<=700?'block':'none';
+ $('#mobileMovePad').style.display=innerWidth<=700?'block':'none';
 
- hp=100;ammo=6;reloading=false;weapon='sword';playerYaw=0;cameraYaw=0;
+ hp=100;ammo=maxAmmo;reloading=false;weapon='sword';playerYaw=0;cameraYaw=0;
 
  joystick.x=0;joystick.y=0;joystick.active=false;
 
@@ -1831,6 +2134,7 @@ $('#backButton').addEventListener('click',()=>{
  $('#result').style.display='none';
  $('#hud').style.display='none';
  $('#controls').style.display='none';
+ $('#mobileMovePad').style.display='none';
  $('#overlay').style.display='flex';
 });
 
@@ -1840,6 +2144,16 @@ addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
+
+ if(innerWidth<=700){
+  if(gameRunning){
+   $('#controls').style.display='block';
+   $('#mobileMovePad').style.display='block';
+  }
+ }else{
+  $('#controls').style.display='none';
+  $('#mobileMovePad').style.display='none';
+ }
 });
 
 addEventListener('keydown',e=>{
@@ -1919,7 +2233,10 @@ $('#mobileFire').addEventListener('click',()=>{
  fireGun();
 });
 
-$('#mobileReload').addEventListener('click',reload);
+$('#mobileReload').addEventListener('click',()=>{
+ if(weapon!=='gun')setWeapon('gun');
+ reload();
+});
 
 // スマホ用アナログ・バーチャルジョイスティック
 const joyBase=$('#joyBase'),joyStick=$('#joyStick');
