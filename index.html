@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
@@ -89,8 +90,8 @@ canvas{display:block;touch-action:none}
 
 /* コンパクトな弾薬HUD */
 #ammoHud{
- margin-top:7px;
- padding-top:5px;
+ margin-top:5px;
+ padding-top:4px;
  border-top:1px solid #ffffff25;
 }
 #ammoTitle{
@@ -99,9 +100,9 @@ canvas{display:block;touch-action:none}
  color:#c3d0d2;
  margin-bottom:3px;
 }
-#ammoMarks{display:flex;gap:4px;align-items:center}
+#ammoMarks{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
 .ammoBullet{
- width:8px;height:16px;position:relative;
+ width:6px;height:12px;position:relative;
  border-radius:3px 3px 2px 2px;
  background:linear-gradient(90deg,#8d6229,#f6d18a 48%,#a97936);
  border:1px solid #ffe0a0;
@@ -109,8 +110,8 @@ canvas{display:block;touch-action:none}
  transition:opacity .15s,filter .15s
 }
 .ammoBullet:before{
- content:"";position:absolute;left:1px;right:1px;top:-4px;
- height:5px;border-radius:3px 3px 0 0;
+ content:"";position:absolute;left:1px;right:1px;top:-3px;
+ height:4px;border-radius:3px 3px 0 0;
  background:#d9d9d2;border:1px solid #fff9
 }
 .ammoBullet.spent{opacity:.18;filter:grayscale(1);box-shadow:none}
@@ -139,12 +140,12 @@ canvas{display:block;touch-action:none}
 /* スマホ操作ボタン */
 #controls{
  position:fixed;right:12px;bottom:14px;z-index:3;
- display:none;width:196px;height:178px;pointer-events:none
+ display:none;width:210px;height:194px;pointer-events:none
 }
 .ctrl{
- position:absolute;width:88px;height:88px;border-radius:50%;
+ position:absolute;width:96px;height:96px;border-radius:50%;
  display:flex;align-items:center;justify-content:center;padding:0;
- color:white;font-size:16px;font-weight:900;letter-spacing:.04em;
+ color:white;font-size:17px;font-weight:900;letter-spacing:.04em;
  border:2px solid rgba(255,255,255,.65);
  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),rgba(25,42,51,.96) 68%);
  box-shadow:0 5px 15px #000b,inset 0 2px 5px #ffffff30;
@@ -205,15 +206,17 @@ button{font:inherit}
  #help{display:none}
  #controls{display:block;right:7px;bottom:8px}
  #mobileMovePad{display:block;left:8px;bottom:8px}
- #topLeft{left:8px;top:8px;min-width:145px;padding:7px 9px}
+ #topLeft{left:8px;top:8px;min-width:145px;padding:6px 8px}
  #topRight{right:8px;top:8px}
  #bossHud{top:91px;width:72vw}
  .bar{width:145px}
- .ammoBullet{width:7px;height:14px}
- .ammoBullet:before{top:-4px;height:5px}
+ .ammoBullet{width:5px;height:10px}
+ .ammoBullet:before{top:-3px;height:4px}
+ .ctrl{width:86px;height:86px;font-size:15px}
+ #controls{width:190px;height:176px}
 }
 @media(max-width:700px) and (max-height:430px){
- #controls{transform:scale(.88);transform-origin:bottom right;bottom:5px;right:5px}
+ #controls{transform:scale(.84);transform-origin:bottom right;bottom:5px;right:5px}
  #mobileMovePad{transform:scale(.88);transform-origin:bottom left;bottom:5px;left:5px}
  #topLeft{top:5px}
  #topRight{top:5px}
@@ -244,7 +247,7 @@ button{font:inherit}
 
   <div class="note">
    操作：WASD／矢印で移動 / マウスまたはタッチのドラッグで視点回転 / 左クリック 銃 / 右クリック 剣 / Shift ダッシュ<br>
-   銃は8発装填。弾薬は敵のドロップアイテムから補充できます。剣は弾薬を消費しません。<br>
+   銃は20発装填。弾薬は敵のドロップアイテムから10発ずつ補充できます。剣は弾薬を消費しません。<br>
    スマホ：左下のスティックで移動、画面右側のドラッグで視点回転、右下のボタンで射撃・剣攻撃。<br>
    敵を8体撃破 → 中ボス2体撃破 → 最終ボス撃破でステージクリア。
   </div>
@@ -264,8 +267,14 @@ button{font:inherit}
     <span class="ammoBullet"></span><span class="ammoBullet"></span>
     <span class="ammoBullet"></span><span class="ammoBullet"></span>
     <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
+    <span class="ammoBullet"></span><span class="ammoBullet"></span>
    </div>
-   <div id="ammoCount">8 / 8</div>
+   <div id="ammoCount">20 / 20</div>
   </div>
  </div>
 
@@ -328,7 +337,7 @@ let scene,camera,renderer,clock,player,playerYaw=0,cameraYaw=0,cameraPitch=0,key
 let enemies=[],obstacles=[],bullets=[],particles=[],missiles=[],hostileShots=[],drops=[];
 const joystick={x:0,y:0,active:false,pointerId:null};
 
-let activeStage=0,weapon='sword',ammo=8,maxAmmo=8,hp=100;
+let activeStage=0,weapon='sword',ammo=20,maxAmmo=20,hp=100;
 let gameRunning=false,attackCooldown=0,damageCooldown=0;
 let obstacleMeshes=[],audioCtx=null,attackAnim={gun:0,sword:0},muzzleFlash=null,dragState=null;
 let phase='grunts',gruntWave=1,bossEnemy=null,transitionLock=false;
@@ -729,7 +738,9 @@ function spawnBoss(type){
   attackMode:'idle',modeTimer:0,attackCooldown:1.8,
   attackDirection:new THREE.Vector3(0,0,1),
   attackOrigin:new THREE.Vector3(),attackTarget:new THREE.Vector3(),
-  attackVisual:null,attackHit:false,stun:0,animTime:0
+  attackVisual:null,attackHit:false,stun:0,animTime:0,
+  // ラスボスの弾薬ドロップ用タイマー
+  ammoDropTimer:type==='final'?8:0
  };
 
  enemies.push(e);bossEnemy=e;
@@ -868,7 +879,7 @@ function updateFirstPersonCamera(){
 }
 
 // 敵ドロップ
-function spawnDrop(position,type){
+function spawnDrop(position,type,launch=false){
  const group=new THREE.Group();
  group.position.copy(position);
  group.position.y=.75;
@@ -894,14 +905,32 @@ function spawnDrop(position,type){
  group.add(light);
  scene.add(group);
 
- drops.push({group,type,baseY:.75,time:Math.random()*6});
+ // ボスが吐き出すアイテムには初速を与える。
+ const velocity=new THREE.Vector3();
+ if(launch){
+  velocity.set((Math.random()-.5)*5,5+Math.random()*2,(Math.random()-.5)*5);
+ }
+
+ drops.push({group,type,baseY:.75,time:Math.random()*6,velocity,launched:launch});
 }
 
 function updateDrops(dt){
  for(let i=drops.length-1;i>=0;i--){
   const d=drops[i];
   d.time+=dt;
-  d.group.position.y=d.baseY+Math.sin(d.time*2.8)*.16;
+
+  if(d.launched){
+   d.group.position.addScaledVector(d.velocity,dt);
+   d.velocity.y-=9.8*dt;
+   if(d.group.position.y<=d.baseY){
+    d.group.position.y=d.baseY;
+    d.velocity.set(0,0,0);
+    d.launched=false;
+   }
+  }else{
+   d.group.position.y=d.baseY+Math.sin(d.time*2.8)*.16;
+  }
+
   d.group.rotation.y+=dt*1.2;
 
   if(d.group.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,.7,0)))<1.8){
@@ -918,8 +947,8 @@ function updateDrops(dt){
     if(ammo>=maxAmmo){
      say('AMMO FULL');
     }else{
-     ammo=Math.min(maxAmmo,ammo+2);
-     say('AMMO +2');
+     ammo=Math.min(maxAmmo,ammo+10);
+     say('AMMO +10');
      sfx('pickup');
      updateHUD();
     }
@@ -1068,6 +1097,12 @@ function damageEnemy(e,n){
    sfx('bossDeath');
    $('#bossHud').style.display='none';
    say('BOSS DEFEATED');
+
+   // 中ボス2体は回復薬と弾薬を必ずドロップ。
+   if(e.type==='brute'||e.type==='warMech'){
+    spawnDrop(e.group.position,'heal');
+    spawnDrop(e.group.position,'ammo');
+   }
   }else{
    sfx('death');
    say('TARGET ELIMINATED');
@@ -1404,6 +1439,18 @@ function startBossAttack(e,d){
 }
 
 function updateBossCombat(e,dt,d){
+ // ラスボスは約8秒ごとに弾薬アイテムを吐き出す。
+ // 攻撃中・硬直中もタイマーを進める。
+ if(e.type==='final'){
+  e.ammoDropTimer-=dt;
+  if(e.ammoDropTimer<=0){
+   const spitPosition=e.group.position.clone().add(new THREE.Vector3(0,3.5,-1.5));
+   spawnDrop(spitPosition,'ammo',true);
+   say('BOSS DROPPED AMMO!');
+   e.ammoDropTimer=8+Math.random()*3;
+  }
+ }
+
  if(e.stun>0){
   e.stun-=dt;e.group.rotation.z=Math.sin(e.stun*12)*.1;return true;
  }
@@ -1700,6 +1747,8 @@ function endGame(win){
 }
 
 function startGame(index){
+ if(!Number.isInteger(index)||index<0||index>=stages.length)return;
+
  stopBGM();stopResultSound();
  $('#overlay').style.display='none';
  $('#result').style.display='none';
@@ -1713,6 +1762,7 @@ function startGame(index){
  playerYaw=0;cameraYaw=0;cameraPitch=0;
  attackCooldown=0;damageCooldown=0;
  joystick.x=0;joystick.y=0;joystick.active=false;
+ keys={};
 
  const stick=$('#joyStick');
  if(stick)stick.style.transform='translate(0px,0px)';
@@ -1746,9 +1796,11 @@ function init(){
 
 init();
 
-// 入力イベント
-document.querySelectorAll('.stage').forEach(b=>{
- b.addEventListener('click',()=>startGame(+b.dataset.stage));
+// ステージ選択：イベント委譲でゲームオーバー後も確実に選択可能
+$('#stageGrid').addEventListener('click',e=>{
+ const button=e.target.closest('.stage');
+ if(!button)return;
+ startGame(Number(button.dataset.stage));
 });
 
 $('#backButton').addEventListener('click',()=>{
