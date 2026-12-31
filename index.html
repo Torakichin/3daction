@@ -316,6 +316,8 @@ button{font:inherit}
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s),game=$('#game');
 
@@ -481,6 +483,234 @@ function makeTreeObstacle(x,z,scale,kind){
  return makeTree(x,z,scale,kind);
 }
 
+
+// ============================================================
+// QUATERNIUS REMOTE CHARACTER SYSTEM
+// Public GLB mirror of Quaternius CC0 assets.
+// The metadata index is read once; only the models needed by the
+// selected stage are requested. Loaded GLBs are cached in memory.
+// ============================================================
+const Q_ASSET_ROOT='https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/';
+const qLoader=new GLTFLoader();
+let qCatalogPromise=null;
+const qModelPromises=new Map();
+
+function loadQuaterniusCatalog(){
+ if(!qCatalogPromise){
+  qCatalogPromise=fetch(Q_ASSET_ROOT+'metadata.jsonl?download=true')
+   .then(r=>{if(!r.ok)throw new Error('Quaternius catalog HTTP '+r.status);return r.text();})
+   .then(text=>text.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean))
+   .catch(err=>{console.warn('[FRONTIER SIX] Quaternius catalog unavailable; procedural fallback remains active.',err);return [];});
+ }
+ return qCatalogPromise;
+}
+function qSlug(record){
+ return String(record.kit_slug||record.kit||record.source_url||'').toLowerCase();
+}
+function qTitle(record){return String(record.title||record.id||'').toLowerCase();}
+function qRecordScore(record,stage,role,type){
+ const slug=qSlug(record),title=qTitle(record);
+ if(record.kind&&record.kind!=='model')return -1000;
+ if(record.animated===false||record.rigged===false)return -1000;
+ let score=0;
+ if(stage===1){
+  if(slug.includes('pirate'))score+=100;
+  if(/captain|pirate|sailor|corsair|skeleton|raider/.test(title))score+=24;
+  if(/captain/.test(title)&&role==='boss')score+=35;
+ }else if(stage===2){
+  if(slug.includes('ultimatedanimatedcharacter')||slug.includes('ultimateanimatedcharacter'))score+=100;
+  if(/cowboy|western|bandit|gunslinger|outlaw/.test(title))score+=35;
+ }else if(stage===3){
+  if(slug.includes('ultimatedanimatedcharacter')||slug.includes('ultimateanimatedcharacter'))score+=100;
+  if(/viking|norse|warrior|berserker/.test(title))score+=35;
+ }else if(stage===4){
+  if(slug.includes('animateddinosaur'))score+=100;
+  if(type&&title.includes(type.toLowerCase()))score+=55;
+  if(role==='boss'&&/trex|tyrannosaurus/.test(title))score+=55;
+ }else if(stage===5){
+  if(slug.includes('ultimatemonster')||slug.includes('animatedmonster')||slug.includes('monster'))score+=100;
+  if(/dragon|demon|golem|beast|monster|ogre|troll/.test(title))score+=35;
+ }
+ if(record.clips&&record.clips.length)score+=5;
+ return score;
+}
+async function findQuaterniusRecord(stage,role,type){
+ const catalog=await loadQuaterniusCatalog();
+ if(!catalog.length)return null;
+ const ranked=catalog.map(r=>({r,score:qRecordScore(r,stage,role,type)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ if(ranked.length){
+  const best=ranked[0].score;
+  const pool=ranked.filter(x=>x.score>=best-12);
+  if(role==='boss')return pool[0].r;
+  return pool[Math.floor(Math.random()*Math.min(pool.length,8))].r;
+ }
+ // Explicit known, verified dinosaur paths are a last-resort fallback.
+ if(stage===4){
+  const names={raptor:'Velociraptor',triceratops:'Triceratops',stego:'Stegosaurus',trex:'Trex',brute:'Triceratops',warMech:'Apatosaurus',final:'Trex'};
+  const name=names[type]||'Velociraptor';
+  return {title:name,files:{engine:`engine/animateddinosaurs__${name}/animateddinosaurs__${name}.glb`},clips:[]};
+ }
+ return null;
+}
+async function loadQuaterniusGLB(record){
+ const relative=record?.files?.engine||record?.files?.web;
+ if(!relative)return null;
+ const url=Q_ASSET_ROOT+relative;
+ if(!qModelPromises.has(url)){
+  qModelPromises.set(url,qLoader.loadAsync(url).catch(err=>{console.warn('[FRONTIER SIX] Model load failed:',url,err);return null;}));
+ }
+ return qModelPromises.get(url);
+}
+function chooseClip(clips,kind){
+ if(!clips||!clips.length)return null;
+ const tests={
+  idle:/idle|stand|breath/i,
+  walk:/walk|run|move/i,
+  run:/run|sprint|charge/i,
+  attack:/attack|bite|slash|shoot|punch|hit|roar/i,
+  death:/death|die|dead/i
+ };
+ return clips.find(c=>tests[kind]?.test(c.name))||clips.find(c=>/idle/i.test(c.name))||clips[0];
+}
+function setEnemyAnimation(e,kind,fade=.18){
+ if(!e?.mixer||!e.animClips?.length)return;
+ const clip=chooseClip(e.animClips,kind);
+ if(!clip)return;
+ if(e.currentClip===clip.name)return;
+ const next=e.mixer.clipAction(clip);
+ next.reset().fadeIn(fade).play();
+ if(e.currentAction&&e.currentAction!==next)e.currentAction.fadeOut(fade);
+ e.currentAction=next;e.currentClip=clip.name;
+}
+async function attachQuaterniusVisual(e,role='grunt',type=''){
+ if(activeStage===0||!e?.group)return;
+ const stage=activeStage,record=await findQuaterniusRecord(stage,role,type);
+ if(!record||stage!==activeStage||!e.alive)return;
+ const gltf=await loadQuaterniusGLB(record);
+ if(!gltf||stage!==activeStage||!e.alive)return;
+ try{
+  const model=cloneSkeleton(gltf.scene);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;}}});
+  const box3=new THREE.Box3().setFromObject(model);
+  const size=box3.getSize(new THREE.Vector3());
+  const center=box3.getCenter(new THREE.Vector3());
+  const targetHeight=role==='boss'?(e.type==='final'?4.4:3.8):2.65;
+  const scale=targetHeight/Math.max(size.y,.01);
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-box3.min.y*scale,-center.z*scale);
+  model.rotation.y=Math.PI;
+  // Hide only the generated placeholder; combat collider/group stays unchanged.
+  for(const child of [...e.group.children])child.visible=false;
+  e.group.add(model);
+  e.remoteModel=model;
+  e.modelRecord=record;
+  if(gltf.animations?.length){
+   e.animClips=gltf.animations;
+   e.mixer=new THREE.AnimationMixer(model);
+   e.currentAction=null;e.currentClip='';
+   setEnemyAnimation(e,'idle',0);
+  }
+  console.info('[FRONTIER SIX] Loaded Quaternius model:',record.title||record.id);
+ }catch(err){console.warn('[FRONTIER SIX] Could not attach model',err);}
+}
+function animateEnemy(e,dt,kind){
+ if(e.mixer)e.mixer.update(dt);
+ if(kind)setEnemyAnimation(e,kind);
+}
+function themedProfile(type){
+ const profiles={
+  pirateGunner:{hp:8,speed:2.05,damage:8,range:20,style:'ranged',cooldown:2.3,preferred:14},
+  pirateRaider:{hp:9,speed:3.15,damage:12,range:2.7,style:'charge',cooldown:2.1},
+  pirateBomber:{hp:10,speed:1.7,damage:13,range:18,style:'lob',cooldown:3.1,preferred:13},
+  cowboyShooter:{hp:8,speed:2.35,damage:8,range:24,style:'quickdraw',cooldown:2.0,preferred:15},
+  cowboyDuelist:{hp:10,speed:3.45,damage:13,range:2.8,style:'charge',cooldown:2.25},
+  vikingBerserker:{hp:13,speed:2.05,damage:15,range:3.4,style:'shockwave',cooldown:2.7},
+  vikingArcher:{hp:9,speed:1.85,damage:9,range:25,style:'ranged',cooldown:2.5,preferred:17},
+  raptor:{hp:10,speed:4.15,damage:13,range:3.1,style:'pounce',cooldown:2.35},
+  triceratops:{hp:17,speed:2.15,damage:18,range:4.2,style:'charge',cooldown:3.0},
+  stego:{hp:15,speed:1.8,damage:16,range:4.8,style:'shockwave',cooldown:3.0},
+  lavaStalker:{hp:11,speed:3.55,damage:13,range:3.0,style:'charge',cooldown:2.0},
+  fireCaster:{hp:10,speed:1.65,damage:10,range:23,style:'fire',cooldown:2.65,preferred:16},
+  lavaBrute:{hp:18,speed:1.45,damage:19,range:5.0,style:'shockwave',cooldown:3.25}
+ };
+ return profiles[type]||{hp:8,speed:2,damage:9,range:3,style:'charge',cooldown:2.2};
+}
+function updateThemedGrunt(e,dt,dx,dz,d){
+ const p=e.profile,style=p.style;
+ e.group.rotation.y=Math.atan2(-dx,-dz);
+ e.aiCooldown=(e.aiCooldown??(1+Math.random()))-dt;
+ const moveToward=(speed=e.speed)=>{if(d>.001)moveActor(e.group,dx/d*speed*dt,dz/d*speed*dt,.82);};
+ const moveAway=(speed=e.speed)=>{if(d>.001)moveActor(e.group,-dx/d*speed*dt,-dz/d*speed*dt,.82);};
+ const ranged=['ranged','quickdraw','lob','fire'].includes(style);
+ if(ranged){
+  const ideal=p.preferred||14;
+  if(e.attackMode==='idle'){
+   if(d>ideal+3)moveToward(e.speed);
+   else if(d<ideal-4)moveAway(e.speed*.75);
+   if(e.aiCooldown<=0){
+    e.attackMode='windup';e.attackTimer=style==='quickdraw'?.42:style==='fire'?.9:.72;
+    setEnemyAnimation(e,'attack');sfx('robotCharge');
+   }else setEnemyAnimation(e,d>ideal+3?'run':'idle');
+  }else if(e.attackMode==='windup'){
+   e.attackTimer-=dt;
+   if(e.attackTimer<=0){
+    const origin=e.group.position.clone().add(new THREE.Vector3(0,1.6,0));
+    const target=player.position.clone().add(new THREE.Vector3(0,1,0));
+    if(style==='quickdraw'){
+     for(let k=-1;k<=1;k++)spawnHostileShot(origin,target.clone().add(new THREE.Vector3(k*1.1,0,0)),p.damage,false);
+    }else if(style==='fire'){
+     for(let k=-1;k<=1;k++)spawnHostileShot(origin,target.clone().add(new THREE.Vector3(k*1.7,0,0)),p.damage+2,true);
+     spawnBurst(origin,0xff4b18);
+    }else{
+     spawnHostileShot(origin,target,p.damage,style==='lob');
+     if(style==='lob')spawnBurst(origin,0xffa22c);
+    }
+    e.attackMode='recovery';e.attackTimer=style==='quickdraw'?1.25:1.55;
+    e.attackHit=true;
+   }
+  }else if(e.attackMode==='recovery'){
+   e.attackTimer-=dt;
+   if(e.attackTimer<=0){e.attackMode='idle';e.aiCooldown=p.cooldown;setEnemyAnimation(e,'idle');}
+  }
+  return true;
+ }
+ if(e.attackMode==='idle'){
+  if(d>p.range*.9)moveToward(e.speed*(style==='pounce'&&d>9?1.28:1));
+  if(d<=p.range*1.8&&e.aiCooldown<=0){
+   e.attackMode='windup';e.attackTimer=style==='pounce'?.82:style==='shockwave'?1.05:.68;
+   e.attackHit=false;setEnemyAnimation(e,'attack');
+  }else setEnemyAnimation(e,d>p.range?'run':'idle');
+ }else if(e.attackMode==='windup'){
+  e.attackTimer-=dt;
+  if(style==='pounce')e.group.position.y=Math.sin((1-Math.max(0,e.attackTimer)/.82)*Math.PI)*1.65;
+  if(e.attackTimer<=0){
+   e.group.position.y=0;e.attackMode='active';e.attackTimer=.42;
+   if(style==='charge'||style==='pounce'){
+    const dash=style==='pounce'?5.5:style==='charge'?4.4:0;
+    if(dash&&d>0.01)moveActor(e.group,dx/d*dash,dz/d*dash,.82);
+   }
+   if(style==='shockwave'){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(3.6,.18,8,36),new THREE.MeshBasicMaterial({color:activeStage===5?0xff5728:0xcfeaff,transparent:true,opacity:.85}));
+    ring.rotation.x=Math.PI/2;ring.position.copy(e.group.position);ring.position.y=.16;scene.add(ring);
+    bullets.push({obj:ring,life:.55,scaleUp:true});
+   }
+  }
+ }else if(e.attackMode==='active'){
+  e.attackTimer-=dt;
+  const hitRange=style==='shockwave'?6.2:style==='pounce'?3.8:p.range+1.2;
+  const hitDistance=Math.hypot(player.position.x-e.group.position.x,player.position.z-e.group.position.z);
+  if(!e.attackHit&&hitDistance<hitRange){
+   hurtPlayer(p.damage);e.attackHit=true;
+   spawnBurst(player.position.clone().add(new THREE.Vector3(0,1,0)),activeStage===5?0xff5b24:0xffb36b);
+  }
+  if(e.attackTimer<=0){e.attackMode='recovery';e.attackTimer=1.0;e.group.position.y=0;setEnemyAnimation(e,'idle');}
+ }else if(e.attackMode==='recovery'){
+  e.attackTimer-=dt;
+  if(e.attackTimer<=0){e.attackMode='idle';e.aiCooldown=p.cooldown;}
+ }
+ return true;
+}
+
 function createStage(index){
  activeStage=index;const s=stages[index];
 
@@ -612,7 +842,7 @@ function createStage(index){
 // 敵キャラクター
 function addEnemyLimb(g,x,y,z,sx,sy,sz,m){return box(g,x,y,z,sx,sy,sz,m);}
 
-function spawnGrunt(type,x,z){
+function spawnStageOneGrunt(type,x,z){
  const group=new THREE.Group();
  let hpValue,speed,bodyMat,skinMat,metalMat,attackRange,damage;
 
@@ -670,6 +900,24 @@ function spawnGrunt(type,x,z){
   attackOrigin:new THREE.Vector3(),attackVisual:null,attackHit:false
  });
 }
+// Keep the original Stage 1 enemy implementation intact.
+// Stages 2-6 add stage-specific combat profiles and remote Quaternius visuals.
+function spawnGrunt(type,x,z){
+ if(activeStage===0){spawnStageOneGrunt(type,x,z);return;}
+ const fallback=['monster','robot','human'].includes(type)?type:
+  (['raptor','triceratops','stego','lavaBrute'].includes(type)?'monster':
+   (['pirateGunner','pirateBomber','cowboyShooter','vikingArcher','fireCaster'].includes(type)?'robot':'human'));
+ spawnStageOneGrunt(fallback,x,z);
+ const e=enemies[enemies.length-1];
+ if(!e)return;
+ const p=themedProfile(type);
+ e.type=type;e.name=type.replace(/[A-Z]/g,' $&').toUpperCase();
+ e.profile=p;e.speed=p.speed;e.hp=p.hp;e.maxHp=p.hp;e.damage=p.damage;e.attackRange=p.range;
+ e.themeAI=true;e.aiCooldown=.8+Math.random()*1.2;e.attackMode='idle';
+ const modelType=type==='raptor'?'Velociraptor':type==='triceratops'?'Triceratops':type==='stego'?'Stegosaurus':type;
+ attachQuaterniusVisual(e,'grunt',modelType);
+}
+
 
 function spawnGruntWave(wave){
  enemies=[];bossEnemy=null;phase='grunts';gruntWave=wave;
@@ -681,7 +929,13 @@ function spawnGruntWave(wave){
    x=(Math.random()-.5)*90;z=(Math.random()-.5)*90;tries++;
   }while((Math.hypot(x,z-48)<23||collidesAt(x,z,.85))&&tries<60);
 
-  const types=wave===1?['human','monster','human','robot']:['monster','robot','human','robot'];
+  let types;
+  if(activeStage===0)types=wave===1?['human','monster','human','robot']:['monster','robot','human','robot'];
+  else if(activeStage===1)types=wave===1?['pirateGunner','pirateRaider','pirateGunner','pirateBomber']:['pirateRaider','pirateGunner','pirateBomber','pirateRaider'];
+  else if(activeStage===2)types=wave===1?['cowboyShooter','cowboyDuelist','cowboyShooter','cowboyShooter']:['cowboyDuelist','cowboyShooter','cowboyShooter','cowboyDuelist'];
+  else if(activeStage===3)types=wave===1?['vikingBerserker','vikingArcher','vikingBerserker','vikingArcher']:['vikingArcher','vikingBerserker','vikingArcher','vikingBerserker'];
+  else if(activeStage===4)types=wave===1?['raptor','raptor','stego','raptor']:['raptor','triceratops','raptor','stego'];
+  else types=wave===1?['lavaStalker','fireCaster','lavaStalker','lavaBrute']:['fireCaster','lavaBrute','lavaStalker','fireCaster'];
   spawnGrunt(types[i],x,z);
  }
  say(wave===1?'HOSTILE WAVE 1 — INCOMING':'HOSTILE WAVE 2 — INCOMING');
@@ -787,6 +1041,15 @@ function spawnBoss(type){
   name='THE COLOSSAL ABYSS';maxHp=150;speed=1.5;damage=26;scale=1.85;x=0;z=-23;
  }
 
+ const themedBossNames=[
+  ['THE ANCIENT BRUTE','IRON TITAN','THE COLOSSAL ABYSS'],
+  ['CAPTAIN BLACKTIDE','THE DREAD ADMIRAL','THE PIRATE WARLORD'],
+  ['THE OUTLAW MARSHAL','IRONCLAD GUNSLINGER','THE DESPERADO KING'],
+  ['FJORD WAR CHIEF','THE FROST JARL','THE ANCIENT JOTUN'],
+  ['ALPHA TRICERATOPS','THE APEX PREDATOR','TYRANNOSAURUS REX'],
+  ['LAVA COLOSSUS','THE ASHEN BEHEMOTH','THE VOLCANIC OVERLORD']
+ ];
+ if(activeStage>0)name=themedBossNames[activeStage][type==='brute'?0:type==='warMech'?1:2];
  changeBGM(type==='final'?'last.mp3':'boss.mp3');
  const group=createBossModel(type);
  group.scale.setScalar(scale);
@@ -806,7 +1069,12 @@ function spawnBoss(type){
   ammoDropTimer:type==='final'?8:0
  };
 
+ e.bossTheme=activeStage;
  enemies.push(e);bossEnemy=e;
+ if(activeStage>0){
+  const bossModelType=activeStage===4?(type==='final'?'Trex':type==='brute'?'Triceratops':'Apatosaurus'):activeStage===5?'monster':activeStage===1?'pirate captain':activeStage===2?'cowboy':activeStage===3?'viking':'';
+  attachQuaterniusVisual(e,'boss',bossModelType);
+ }
  phase=type==='brute'?'midboss1':type==='warMech'?'midboss2':'final';
  $('#bossHud').style.display='block';updateBossHUD();
  say(type==='brute'?'WARNING — MID BOSS':type==='warMech'?'WARNING — ARMORED TITAN':'WARNING — FINAL BOSS');
@@ -1491,8 +1759,28 @@ function startBossAttack(e,d){
  const roll=Math.random();
  const meleeLimit=e.type==='final'?11:e.type==='warMech'?9:8.5;
  const canMelee=d<=meleeLimit;
-
- if(e.type==='brute'){
+ const stage=e.bossTheme??activeStage;
+ if(stage===1){ // Pirate captains: broad cutlass sweeps and cannon volleys
+  if(canMelee&&roll<.58)beginBossAttack(e,'melee');
+  else if(roll<.88)beginBossAttack(e,'shots');
+  else beginBossAttack(e,'flame');
+ }else if(stage===2){ // Western bosses: rapid gunfire and a long-range line attack
+  if(canMelee&&roll<.18)beginBossAttack(e,'melee');
+  else if(roll<.78)beginBossAttack(e,'shots');
+  else beginBossAttack(e,'beam');
+ }else if(stage===3){ // Viking bosses: heavy shockwave melee and frost-like breath
+  if(canMelee&&roll<.62)beginBossAttack(e,'melee');
+  else if(roll<.82)beginBossAttack(e,'flame');
+  else beginBossAttack(e,'shots');
+ }else if(stage===4){ // Dinosaurs: close-range charge/bite emphasis
+  if(canMelee&&roll<.72)beginBossAttack(e,'melee');
+  else beginBossAttack(e,'shots');
+ }else if(stage===5){ // Volcano: fire, beam and eruption patterns
+  if(canMelee&&roll<.28)beginBossAttack(e,'melee');
+  else if(roll<.68)beginBossAttack(e,'flame');
+  else if(roll<.88)beginBossAttack(e,'beam');
+  else beginBossAttack(e,'shots');
+ }else if(e.type==='brute'){
   if(canMelee&&roll<.55)beginBossAttack(e,'melee');
   else if(roll<.78)beginBossAttack(e,'flame');
   else if(roll<.92)beginBossAttack(e,'beam');
@@ -1508,12 +1796,11 @@ function startBossAttack(e,d){
   else if(roll<.83)beginBossAttack(e,'flame');
   else beginBossAttack(e,'shots');
  }
-
  if(e.attackKind==='shots'){
   e.attackMode='shots';e.modeTimer=.65;
   e.attackOrigin.copy(e.group.position);
   e.attackDirection.copy(player.position).sub(e.group.position).setY(0).normalize();
-  say('INCOMING FIRE!');
+  say(stage===1?'INCOMING CANNON FIRE!':stage===2?'QUICKDRAW!':stage===3?'FROST ARROWS!':stage===4?'PREDATOR CHARGE!':'INCOMING FIRE!');
  }
 }
 
@@ -1587,12 +1874,25 @@ function updateBossCombat(e,dt,d){
   if(e.modeTimer<=0){
    const origin=e.group.position.clone().add(new THREE.Vector3(0,e.type==='final'?7:4.5,0));
    const target=player.position.clone().add(new THREE.Vector3(0,1,0));
-   spawnHostileShot(origin,target,e.type==='final'?22:15,true);
-   if(e.type==='final'){
-    const left=origin.clone().add(new THREE.Vector3(-2,0,0));
-    const right=origin.clone().add(new THREE.Vector3(2,0,0));
-    spawnHostileShot(left,target.clone().add(new THREE.Vector3(-2,0,0)),13,true);
-    spawnHostileShot(right,target.clone().add(new THREE.Vector3(2,0,0)),13,true);
+   const stage=e.bossTheme??activeStage;
+   if(stage===2){ // Outlaw: three fast, tight quickdraw shots
+    for(let k=-1;k<=1;k++)spawnHostileShot(origin,target.clone().add(new THREE.Vector3(k*.75,0,0)),e.type==='final'?17:12,false);
+   }else if(stage===3){ // Viking: wide arrow fan
+    for(let k=-2;k<=2;k++)spawnHostileShot(origin,target.clone().add(new THREE.Vector3(k*1.8,0,0)),e.type==='final'?15:10,true);
+   }else if(stage===4){ // Dinosaur: close-range roar-like shock burst
+    for(let k=-1;k<=1;k++)spawnHostileShot(origin,target.clone().add(new THREE.Vector3(k*1.4,0,0)),e.type==='final'?18:12,true);
+   }else if(stage===1){ // Pirate: cannonball and side grapeshot
+    spawnHostileShot(origin,target,e.type==='final'?21:14,true);
+    spawnHostileShot(origin.clone().add(new THREE.Vector3(-1.6,0,0)),target.clone().add(new THREE.Vector3(-2,0,0)),10,true);
+    spawnHostileShot(origin.clone().add(new THREE.Vector3(1.6,0,0)),target.clone().add(new THREE.Vector3(2,0,0)),10,true);
+   }else{
+    spawnHostileShot(origin,target,e.type==='final'?22:15,true);
+    if(e.type==='final'){
+     const left=origin.clone().add(new THREE.Vector3(-2,0,0));
+     const right=origin.clone().add(new THREE.Vector3(2,0,0));
+     spawnHostileShot(left,target.clone().add(new THREE.Vector3(-2,0,0)),13,true);
+     spawnHostileShot(right,target.clone().add(new THREE.Vector3(2,0,0)),13,true);
+    }
    }
    e.attackMode='recovery';e.modeTimer=.75;e.stun=.75;
   }
@@ -1614,6 +1914,7 @@ function updateBossCombat(e,dt,d){
 function updateEnemies(dt){
  for(const e of enemies){
   if(!e.alive)continue;
+  if(e.mixer)e.mixer.update(dt);
   const dx=player.position.x-e.group.position.x;
   const dz=player.position.z-e.group.position.z;
   const d=Math.hypot(dx,dz);
@@ -1622,11 +1923,18 @@ function updateEnemies(dt){
    if(e.attackMode==='idle')e.group.rotation.y=Math.atan2(-dx,-dz);
    else e.group.rotation.y=Math.atan2(-e.attackDirection.x,-e.attackDirection.z);
    const attacking=updateBossCombat(e,dt,d);
+   if(e.mixer)setEnemyAnimation(e,e.attackMode==='idle'?'idle':e.attackMode==='recovery'?'idle':e.attackMode==='windup'||e.attackMode==='active'?'attack':'run');
    if(!attacking&&d>e.attackRange*.72){
     const r=e.type==='final'?3.4:2.5;
     moveActor(e.group,(dx/Math.max(d,.001))*e.speed*dt,(dz/Math.max(d,.001))*e.speed*dt,r);
    }
    if(e.hit>0)e.hit-=dt;
+   continue;
+  }
+
+  if(e.themeAI){
+   updateThemedGrunt(e,dt,dx,dz,d);
+   if(e.hit>0){e.hit-=dt;e.group.scale.lerp(new THREE.Vector3(1,1,1),dt*8);}
    continue;
   }
 
