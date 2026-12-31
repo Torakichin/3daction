@@ -88,25 +88,13 @@ canvas{display:block;touch-action:none}
 #bossBar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#9d1717,#f05c39,#ffc16c);transition:width .12s}
 #bossHpText{font-size:10px;color:#d5dfe0;margin-top:4px}
 
-/* コンパクトな弾薬HUD */
-#ammoHud{
- margin-top:5px;
- padding-top:4px;
- border-top:1px solid #ffffff25;
-}
-#ammoTitle{
- font-size:8px;
- letter-spacing:.13em;
- color:#c3d0d2;
- margin-bottom:3px;
-}
+#ammoHud{margin-top:5px;padding-top:4px;border-top:1px solid #ffffff25}
+#ammoTitle{font-size:8px;letter-spacing:.13em;color:#c3d0d2;margin-bottom:3px}
 #ammoMarks{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
 .ammoBullet{
- width:6px;height:12px;position:relative;
- border-radius:3px 3px 2px 2px;
+ width:6px;height:12px;position:relative;border-radius:3px 3px 2px 2px;
  background:linear-gradient(90deg,#8d6229,#f6d18a 48%,#a97936);
- border:1px solid #ffe0a0;
- box-shadow:0 0 5px #e5b85c65;
+ border:1px solid #ffe0a0;box-shadow:0 0 5px #e5b85c65;
  transition:opacity .15s,filter .15s
 }
 .ammoBullet:before{
@@ -115,9 +103,8 @@ canvas{display:block;touch-action:none}
  background:#d9d9d2;border:1px solid #fff9
 }
 .ammoBullet.spent{opacity:.18;filter:grayscale(1);box-shadow:none}
-#ammoCount{font-size:10px;color:var(--gold);font-weight:800;margin-top:3px}
 
-/* 固定中央照準 */
+#ammoCount{font-size:10px;color:var(--gold);font-weight:800;margin-top:3px}
 #crosshair{
  display:none;position:absolute;left:50%;top:50%;
  width:22px;height:22px;transform:translate(-50%,-50%);
@@ -137,15 +124,14 @@ canvas{display:block;touch-action:none}
  font-size:18px;text-align:center;width:90%;pointer-events:none
 }
 
-/* スマホ操作ボタン */
 #controls{
  position:fixed;right:12px;bottom:14px;z-index:3;
- display:none;width:210px;height:194px;pointer-events:none
+ display:none;width:190px;height:190px;pointer-events:none
 }
 .ctrl{
- position:absolute;width:96px;height:96px;border-radius:50%;
+ position:absolute;width:86px;height:86px;border-radius:50%;
  display:flex;align-items:center;justify-content:center;padding:0;
- color:white;font-size:17px;font-weight:900;letter-spacing:.04em;
+ color:white;font-size:15px;font-weight:900;letter-spacing:.04em;
  border:2px solid rgba(255,255,255,.65);
  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),rgba(25,42,51,.96) 68%);
  box-shadow:0 5px 15px #000b,inset 0 2px 5px #ffffff30;
@@ -160,8 +146,19 @@ canvas{display:block;touch-action:none}
  left:0;bottom:0;border-color:#a5e9ff;
  background:radial-gradient(circle at 35% 28%,#d5f8ff,#24627b 72%)
 }
+#mobileDash{
+ left:0;top:0;width:82px;height:48px;border-radius:13px;
+ font-size:12px;letter-spacing:.02em;
+ border-color:#f2d28a;color:#fff3d0;
+ background:linear-gradient(145deg,#6e572b,#302515);
+ box-shadow:0 4px 12px #000b,inset 0 1px 3px #ffffff35
+}
+#mobileDash.active{
+ color:#182018;border-color:#caff9d;
+ background:linear-gradient(145deg,#d8ff9f,#5b9d38);
+ box-shadow:0 0 15px #a8ff6d99,0 4px 12px #000b
+}
 
-/* 大型ジョイスティック */
 #mobileMovePad{
  position:fixed;left:12px;bottom:14px;
  width:clamp(140px,39vw,166px);height:clamp(140px,39vw,166px);
@@ -212,8 +209,6 @@ button{font:inherit}
  .bar{width:145px}
  .ammoBullet{width:5px;height:10px}
  .ammoBullet:before{top:-3px;height:4px}
- .ctrl{width:86px;height:86px;font-size:15px}
- #controls{width:190px;height:176px}
 }
 @media(max-width:700px) and (max-height:430px){
  #controls{transform:scale(.84);transform-origin:bottom right;bottom:5px;right:5px}
@@ -248,7 +243,7 @@ button{font:inherit}
   <div class="note">
    操作：WASD／矢印で移動 / マウスまたはタッチのドラッグで視点回転 / 左クリック 銃 / 右クリック 剣 / Shift ダッシュ<br>
    銃は20発装填。弾薬は敵のドロップアイテムから10発ずつ補充できます。剣は弾薬を消費しません。<br>
-   スマホ：左下のスティックで移動、画面右側のドラッグで視点回転、右下のボタンで射撃・剣攻撃。<br>
+   スマホ：左下のスティックで移動、画面右側のドラッグで視点回転、右下のボタンで射撃・剣攻撃・ダッシュ切替。<br>
    敵を8体撃破 → 中ボス2体撃破 → 最終ボス撃破でステージクリア。
   </div>
  </div>
@@ -259,7 +254,6 @@ button{font:inherit}
   <div id="stageLabel">STAGE 01</div>
   <div id="hpText">VITALITY <b id="hpNum">100</b></div>
   <div class="bar"><i id="hpBar"></i></div>
-
   <div id="ammoHud">
    <div id="ammoTitle">FIREARM AMMUNITION</div>
    <div id="ammoMarks">
@@ -306,6 +300,7 @@ button{font:inherit}
 </div>
 
 <div id="controls">
+ <button class="ctrl" id="mobileDash">DASH OFF</button>
  <button class="ctrl" id="mobileSword">剣</button>
  <button class="ctrl" id="mobileFire">射撃</button>
 </div>
@@ -341,8 +336,8 @@ let activeStage=0,weapon='sword',ammo=20,maxAmmo=20,hp=100;
 let gameRunning=false,attackCooldown=0,damageCooldown=0;
 let obstacleMeshes=[],audioCtx=null,attackAnim={gun:0,sword:0},muzzleFlash=null,dragState=null;
 let phase='grunts',gruntWave=1,bossEnemy=null,transitionLock=false;
-
 let bgmAudio=null,currentBGM='',resultAudio=null,bossEffects=[];
+let mobileDash=false;
 
 const raycaster=new THREE.Raycaster();
 const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -407,7 +402,8 @@ function makeTree(x,z,scale=1,kind='palm'){
 function makeRock(x,z,s=1){
  let m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),mat(0x77766d));
  m.position.set(x,s*.55,z);m.scale.set(1,.7,1.2);m.castShadow=true;scene.add(m);
- obstacles.push({x,z,r:s*.85});obstacleMeshes.push(m);
+ obstacles.push({type:'circle',x,z,r:s*.85});
+ obstacleMeshes.push(m);
 }
 
 function building(x,z,w=8,h=5,d=7,color=0x75604a){
@@ -416,9 +412,73 @@ function building(x,z,w=8,h=5,d=7,color=0x75604a){
  const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,2.4,4),mat(0x40332b));
  roof.position.y=h+1;roof.rotation.y=Math.PI/4;g.add(roof);
  box(g,0,1.25,d/2+.04,1.4,2.5,.12,mat(0x241d18));
- obstacles.push({x,z,r:Math.max(w,d)*.62});
+
+ // 建物は円ではなく、実際の幅・奥行きに基づく矩形で判定する。
+ // 少しだけ余白を設け、建物の角にも引っ掛かりにくくする。
+ obstacles.push({
+  type:'rect',x,z,
+  halfX:w/2+.35,
+  halfZ:d/2+.35
+ });
+
  g.traverse(o=>{if(o.isMesh)obstacleMeshes.push(o);});
  return g;
+}
+
+// 障害物との衝突判定
+function collidesAt(x,z,radius=.7){
+ for(const o of obstacles){
+  if(o.type==='rect'){
+   const closestX=THREE.MathUtils.clamp(x,o.x-o.halfX,o.x+o.halfX);
+   const closestZ=THREE.MathUtils.clamp(z,o.z-o.halfZ,o.z+o.halfZ);
+   const dx=x-closestX,dz=z-closestZ;
+   if(dx*dx+dz*dz<radius*radius)return true;
+  }else{
+   const rr=radius+(o.r||1);
+   const dx=x-o.x,dz=z-o.z;
+   if(dx*dx+dz*dz<rr*rr)return true;
+  }
+ }
+ return false;
+}
+
+// X軸とZ軸を別々に判定することで、障害物の角に沿って滑る移動を実現。
+function moveActor(actor,dx,dz,radius=.7){
+ const px=actor.position.x,pz=actor.position.z;
+ const nx=THREE.MathUtils.clamp(px+dx,-103+radius,103-radius);
+ const nz=THREE.MathUtils.clamp(pz+dz,-103+radius,103-radius);
+
+ if(!collidesAt(nx,pz,radius))actor.position.x=nx;
+ if(!collidesAt(actor.position.x,nz,radius))actor.position.z=nz;
+}
+
+// 障害物に重ならない出現位置を探す。
+function findFreePosition(x,z,radius=1,minDistance=0){
+ if(!collidesAt(x,z,radius)&&(!player||Math.hypot(x-player.position.x,z-player.position.z)>=minDistance)){
+  return new THREE.Vector3(x,0,z);
+ }
+
+ for(let ring=1;ring<=12;ring++){
+  const distance=ring*2.5;
+  const count=ring*12;
+  for(let i=0;i<count;i++){
+   const a=i/count*Math.PI*2;
+   const px=THREE.MathUtils.clamp(x+Math.cos(a)*distance,-100,100);
+   const pz=THREE.MathUtils.clamp(z+Math.sin(a)*distance,-100,100);
+   if(!collidesAt(px,pz,radius)&&(!player||Math.hypot(px-player.position.x,pz-player.position.z)>=minDistance)){
+    return new THREE.Vector3(px,0,pz);
+   }
+  }
+ }
+ return new THREE.Vector3(
+  THREE.MathUtils.clamp(x,-95,95),0,
+  THREE.MathUtils.clamp(z,-95,95)
+ );
+}
+
+function makeTreeObstacle(x,z,scale,kind){
+ // 樹木は景観オブジェクトとして扱い、移動を過度に妨げない。
+ return makeTree(x,z,scale,kind);
 }
 
 function createStage(index){
@@ -448,7 +508,7 @@ function createStage(index){
  if(s.theme==='tropical'){
   for(let i=0;i<55;i++){
    let a=Math.random()*Math.PI*2,r=18+Math.random()*80;
-   makeTree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.8,'palm');
+   makeTreeObstacle(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.8,'palm');
   }
   for(let i=0;i<22;i++)makeRock((Math.random()-.5)*170,(Math.random()-.5)*170,1+Math.random()*3);
   building(-22,-12,10,5,8,0x9d7950);building(24,18,9,4,7,0x9d7950);
@@ -457,7 +517,7 @@ function createStage(index){
  if(s.theme==='pirate'){
   for(let i=0;i<35;i++){
    let a=Math.random()*Math.PI*2,r=60+Math.random()*40;
-   makeTree(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.7,'palm');
+   makeTreeObstacle(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.7,'palm');
   }
   for(let i=0;i<28;i++)makeRock((Math.random()-.5)*175,(Math.random()-.5)*175,2+Math.random()*4);
   building(-28,-12,14,8,10,0x574432);building(25,20,9,5,8,0x70533b);
@@ -476,7 +536,7 @@ function createStage(index){
  if(s.theme==='viking'){
   for(let i=0;i<38;i++){
    let a=Math.random()*Math.PI*2,r=40+Math.random()*60;
-   makeTree(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.8,'pine');
+   makeTreeObstacle(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.8,'pine');
   }
   for(let i=0;i<20;i++)makeRock((Math.random()-.5)*170,(Math.random()-.5)*170,2+Math.random()*4);
   for(let i=0;i<7;i++)building(-30+i*10,-18,8,5,9,0x655647);
@@ -486,7 +546,7 @@ function createStage(index){
  if(s.theme==='dino'){
   for(let i=0;i<65;i++){
    let a=Math.random()*Math.PI*2,r=20+Math.random()*82;
-   makeTree(Math.cos(a)*r,Math.sin(a)*r,.9+Math.random()*1.2,'palm');
+   makeTreeObstacle(Math.cos(a)*r,Math.sin(a)*r,.9+Math.random()*1.2,'palm');
   }
   for(let i=0;i<28;i++)makeRock((Math.random()-.5)*160,(Math.random()-.5)*160,1+Math.random()*4);
  }
@@ -516,7 +576,6 @@ function createStage(index){
   bodyParts.push(box(player,side*.23,.55,0,.27,.9,.3,pants));
   bodyParts.push(box(player,side*.49,1.52,0,.22,.8,.28,cloth));
  }
-
  bodyParts.forEach(o=>o.visible=false);
 
  const rifle=new THREE.Group();player.add(rifle);
@@ -599,7 +658,8 @@ function spawnGrunt(type,x,z){
   attackRange=2.5;damage=7;
  }
 
- group.position.set(x,0,z);scene.add(group);
+ const free=findFreePosition(x,z,.85,Math.hypot(x-(player?.position.x||0),z-(player?.position.z||0))<23?23:0);
+ group.position.copy(free);scene.add(group);
 
  enemies.push({
   group,hp:hpValue,maxHp:hpValue,speed,attack:1+Math.random(),hit:0,
@@ -619,12 +679,11 @@ function spawnGruntWave(wave){
   let x,z,tries=0;
   do{
    x=(Math.random()-.5)*90;z=(Math.random()-.5)*90;tries++;
-  }while((Math.hypot(x,z-48)<23||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+3))&&tries<30);
+  }while((Math.hypot(x,z-48)<23||collidesAt(x,z,.85))&&tries<60);
 
   const types=wave===1?['human','monster','human','robot']:['monster','robot','human','robot'];
   spawnGrunt(types[i],x,z);
  }
-
  say(wave===1?'HOSTILE WAVE 1 — INCOMING':'HOSTILE WAVE 2 — INCOMING');
  updateHUD();
 }
@@ -730,7 +789,12 @@ function spawnBoss(type){
 
  changeBGM(type==='final'?'last.mp3':'boss.mp3');
  const group=createBossModel(type);
- group.scale.setScalar(scale);group.position.set(x,0,z);scene.add(group);
+ group.scale.setScalar(scale);
+
+ // ボスも建物・岩の内部に出現しない位置へ移動する。
+ const bossRadius=type==='final'?3.4:2.5;
+ const free=findFreePosition(x,z,bossRadius,0);
+ group.position.copy(free);scene.add(group);
 
  const e={
   group,hp:maxHp,maxHp,speed,attack:1.7,hit:0,alive:true,name,type,kind:'boss',damage,
@@ -739,7 +803,6 @@ function spawnBoss(type){
   attackDirection:new THREE.Vector3(0,0,1),
   attackOrigin:new THREE.Vector3(),attackTarget:new THREE.Vector3(),
   attackVisual:null,attackHit:false,stun:0,animTime:0,
-  // ラスボスの弾薬ドロップ用タイマー
   ammoDropTimer:type==='final'?8:0
  };
 
@@ -905,7 +968,6 @@ function spawnDrop(position,type,launch=false){
  group.add(light);
  scene.add(group);
 
- // ボスが吐き出すアイテムには初速を与える。
  const velocity=new THREE.Vector3();
  if(launch){
   velocity.set((Math.random()-.5)*5,5+Math.random()*2,(Math.random()-.5)*5);
@@ -1018,32 +1080,53 @@ function createMissile(start,end,target){
  missiles.push({root,start:start.clone(),end:end.clone(),target,elapsed:0,duration,trailTimer:0});
 }
 
-// 剣の斬撃エフェクト
+// FPS画面の手前に、斜めに走る剣筋を生成する。
 function createSwordEffect(){
- const forward=getViewDirection();
- forward.y=0;forward.normalize();
- const center=player.position.clone().addScaledVector(forward,2);
- center.y=1.45;
+ camera.updateMatrixWorld(true);
 
- const slash=new THREE.Mesh(
-  new THREE.TorusGeometry(2.05,.12,10,36,Math.PI*1.35),
-  new THREE.MeshBasicMaterial({color:0x9deeff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false})
- );
- slash.position.copy(center);
- slash.rotation.set(0,cameraYaw,Math.PI*.12);
- slash.scale.set(1.25,1.15,1);
- scene.add(slash);
- bullets.push({obj:slash,life:.3,scaleUp:true,slash:true});
+ const points=[
+  new THREE.Vector3(-.95,-.58,-2.25),
+  new THREE.Vector3(-.78,-.18,-2.2),
+  new THREE.Vector3(-.43,.18,-2.15),
+  new THREE.Vector3(.02,.43,-2.1),
+  new THREE.Vector3(.48,.53,-2.05),
+  new THREE.Vector3(.88,.37,-2.0)
+ ];
 
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(2.7,.055,8,48),
-  new THREE.MeshBasicMaterial({color:0x55cfff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false})
+ const curve=new THREE.CatmullRomCurve3(points);
+ const worldPoints=curve.getPoints(40).map(p=>camera.localToWorld(p));
+ const worldCurve=new THREE.CatmullRomCurve3(worldPoints);
+
+ const glow=new THREE.Mesh(
+  new THREE.TubeGeometry(worldCurve,40,.13,8,false),
+  new THREE.MeshBasicMaterial({
+   color:0x29bfff,transparent:true,opacity:.38,
+   blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false
+  })
  );
- ring.position.set(player.position.x,.16,player.position.z);
- ring.rotation.x=Math.PI/2;
- scene.add(ring);
- bullets.push({obj:ring,life:.34,scaleUp:true,shockwave:true});
- spawnBurst(center,0x8beaff);
+ glow.renderOrder=998;
+ scene.add(glow);
+ bullets.push({obj:glow,life:.3,scaleUp:true,slash:true});
+
+ const core=new THREE.Mesh(
+  new THREE.TubeGeometry(worldCurve,40,.045,8,false),
+  new THREE.MeshBasicMaterial({
+   color:0xd9faff,transparent:true,opacity:1,
+   blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false
+  })
+ );
+ core.renderOrder=999;
+ scene.add(core);
+ bullets.push({obj:core,life:.3,scaleUp:true,slash:true});
+
+ // 斬撃の先端に小さな光を散らし、振り抜き感を出す。
+ const flash=new THREE.Mesh(
+  new THREE.SphereGeometry(.16,10,8),
+  new THREE.MeshBasicMaterial({color:0x9deeff,transparent:true,opacity:.9,depthTest:false})
+ );
+ flash.position.copy(worldPoints[Math.floor(worldPoints.length*.72)]);
+ scene.add(flash);
+ bullets.push({obj:flash,life:.18,scaleUp:true});
 }
 
 function swordAttack(){
@@ -1053,7 +1136,6 @@ function swordAttack(){
  say('POWER SLASH');sfx('sword');
  createSwordEffect();
 
- // 剣も画面中央の照準方向へ攻撃する。
  const aim=getAimHit();
  const target=aim.target;
  const hit=aim.hit;
@@ -1065,9 +1147,9 @@ function swordAttack(){
   const push=target.group.position.clone().sub(player.position).setY(0);
   if(push.lengthSq()>.001){
    push.normalize();
-   target.group.position.addScaledVector(push,target.kind==='boss'?.9:1.5);
+   const radius=target.kind==='boss'?(target.type==='final'?3.4:2.5):.85;
+   moveActor(target.group,push.x*(target.kind==='boss'?.9:1.5),push.z*(target.kind==='boss'?.9:1.5),radius);
   }
-
   spawnBurst(target.group.position.clone().add(new THREE.Vector3(0,2,0)),0x9deeff);
  }
 }
@@ -1098,7 +1180,6 @@ function damageEnemy(e,n){
    $('#bossHud').style.display='none';
    say('BOSS DEFEATED');
 
-   // 中ボス2体は回復薬と弾薬を必ずドロップ。
    if(e.type==='brute'||e.type==='warMech'){
     spawnDrop(e.group.position,'heal');
     spawnDrop(e.group.position,'ammo');
@@ -1107,7 +1188,6 @@ function damageEnemy(e,n){
    sfx('death');
    say('TARGET ELIMINATED');
 
-   // 雑魚敵は一定確率で回復薬または弾薬をドロップ。
    const roll=Math.random();
    if(roll<.25)spawnDrop(e.group.position,'heal');
    else if(roll<.70)spawnDrop(e.group.position,'ammo');
@@ -1176,7 +1256,6 @@ function missileImpact(pos,target){
  noise(.28,.2,380);tone(72,.32,'sawtooth',.16,-38);
  if(target&&target.alive){
   sfx('hit');
-  // 銃ダメージは従来の2倍。
   damageEnemy(target,4);
  }
  const flash=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:0xffa13b,transparent:true,opacity:.65}));
@@ -1439,8 +1518,6 @@ function startBossAttack(e,d){
 }
 
 function updateBossCombat(e,dt,d){
- // ラスボスは約8秒ごとに弾薬アイテムを吐き出す。
- // 攻撃中・硬直中もタイマーを進める。
  if(e.type==='final'){
   e.ammoDropTimer-=dt;
   if(e.ammoDropTimer<=0){
@@ -1546,8 +1623,8 @@ function updateEnemies(dt){
    else e.group.rotation.y=Math.atan2(-e.attackDirection.x,-e.attackDirection.z);
    const attacking=updateBossCombat(e,dt,d);
    if(!attacking&&d>e.attackRange*.72){
-    e.group.position.x+=(dx/Math.max(d,.001))*e.speed*dt;
-    e.group.position.z+=(dz/Math.max(d,.001))*e.speed*dt;
+    const r=e.type==='final'?3.4:2.5;
+    moveActor(e.group,(dx/Math.max(d,.001))*e.speed*dt,(dz/Math.max(d,.001))*e.speed*dt,r);
    }
    if(e.hit>0)e.hit-=dt;
    continue;
@@ -1558,11 +1635,9 @@ function updateEnemies(dt){
    if(e.attackMode==='idle'){
     e.attack-=dt;
     if(d>13){
-     e.group.position.x+=(dx/Math.max(d,.001))*e.speed*dt;
-     e.group.position.z+=(dz/Math.max(d,.001))*e.speed*dt;
+     moveActor(e.group,(dx/Math.max(d,.001))*e.speed*dt,(dz/Math.max(d,.001))*e.speed*dt,.75);
     }else if(d<8){
-     e.group.position.x-=(dx/Math.max(d,.001))*e.speed*.7*dt;
-     e.group.position.z-=(dz/Math.max(d,.001))*e.speed*.7*dt;
+     moveActor(e.group,-(dx/Math.max(d,.001))*e.speed*.7*dt,-(dz/Math.max(d,.001))*e.speed*.7*dt,.75);
     }
     if(d<19&&e.attack<=0)beginGruntRobotAttack(e);
    }else if(e.attackMode==='windup'){
@@ -1606,11 +1681,9 @@ function updateEnemies(dt){
    e.group.rotation.y=Math.atan2(-dx,-dz);
    if(e.type==='monster'&&d>e.attackRange){
     const rush=e.attack<.45?1.9:1;
-    e.group.position.x+=(dx/d)*e.speed*rush*dt;
-    e.group.position.z+=(dz/d)*e.speed*rush*dt;
+    moveActor(e.group,(dx/d)*e.speed*rush*dt,(dz/d)*e.speed*rush*dt,.75);
    }else if(d>e.attackRange*.85){
-    e.group.position.x+=(dx/d)*e.speed*dt;
-    e.group.position.z+=(dz/d)*e.speed*dt;
+    moveActor(e.group,(dx/d)*e.speed*dt,(dz/d)*e.speed*dt,.75);
    }
   }
   e.attack-=dt;
@@ -1642,14 +1715,11 @@ function update(dt,now){
 
  if(move.lengthSq()>.0001){
   move.normalize();
-  move.multiplyScalar((keys.ShiftLeft?12:7)*dt);
+  const isDashing=keys.ShiftLeft||keys.ShiftRight||mobileDash;
+  move.multiplyScalar((isDashing?12:7)*dt);
 
-  // マップ外周の見えない壁（地面220×220、移動可能範囲±103）
-  const nx=THREE.MathUtils.clamp(player.position.x+move.x,-103,103);
-  const nz=THREE.MathUtils.clamp(player.position.z+move.z,-103,103);
-
-  const blocked=obstacles.some(o=>Math.hypot(nx-o.x,nz-o.z)<o.r+1.1);
-  if(!blocked){player.position.x=nx;player.position.z=nz;}
+  // マップ外周の壁と建物・岩の当たり判定を適用。
+  moveActor(player,move.x,move.z,.72);
  }
 
  updateEnemies(dt);
@@ -1703,10 +1773,9 @@ function update(dt,now){
  for(let i=particles.length-1;i>=0;i--){
   let p=particles[i];p.life-=dt;
   p.obj.position.addScaledVector(p.vel,dt);p.vel.y-=8*dt;
-  if(p.life<=0){scene.remove(p.obj);particles.splice(i,1);}
+  if(p.life<=0){scene.remove(p.obj);p.obj.geometry.dispose();p.obj.material.dispose();particles.splice(i,1);}
  }
 
- // FPSカメラをプレイヤーの目の位置に固定
  updateFirstPersonCamera();
 
  if(attackAnim.gun>0){
@@ -1746,6 +1815,13 @@ function endGame(win){
  $('#result').style.display='flex';
 }
 
+function updateDashButton(){
+ const button=$('#mobileDash');
+ if(!button)return;
+ button.textContent=mobileDash?'DASH ON':'DASH OFF';
+ button.classList.toggle('active',mobileDash);
+}
+
 function startGame(index){
  if(!Number.isInteger(index)||index<0||index>=stages.length)return;
 
@@ -1762,6 +1838,8 @@ function startGame(index){
  playerYaw=0;cameraYaw=0;cameraPitch=0;
  attackCooldown=0;damageCooldown=0;
  joystick.x=0;joystick.y=0;joystick.active=false;
+ mobileDash=false;
+ updateDashButton();
  keys={};
 
  const stick=$('#joyStick');
@@ -1806,6 +1884,7 @@ $('#stageGrid').addEventListener('click',e=>{
 $('#backButton').addEventListener('click',()=>{
  stopBGM();stopResultSound();
  gameRunning=false;
+ mobileDash=false;updateDashButton();
  $('#result').style.display='none';
  $('#hud').style.display='none';
  $('#crosshair').style.display='none';
@@ -1842,8 +1921,6 @@ addEventListener('keyup',e=>keys[e.code]=false);
 // マウス・画面ドラッグによる視点操作
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(!gameRunning)return;
-
- // タッチは画面右半分のドラッグのみ視点操作に使用。
  if(e.pointerType==='touch'&&e.clientX<innerWidth*.42)return;
 
  dragState={
@@ -1895,6 +1972,15 @@ $('#mobileFire').addEventListener('pointerdown',e=>{
  if(!gameRunning)return;
  e.preventDefault();e.stopPropagation();
  setWeapon('gun');fireGun();
+});
+
+// ダッシュ切り替え：タップごとにON/OFFを反転
+$('#mobileDash').addEventListener('pointerdown',e=>{
+ if(!gameRunning)return;
+ e.preventDefault();e.stopPropagation();
+ mobileDash=!mobileDash;
+ updateDashButton();
+ say(mobileDash?'DASH MODE ON':'NORMAL SPEED');
 });
 
 // スマホ用アナログ・バーチャルジョイスティック
