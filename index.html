@@ -494,6 +494,8 @@ const Q_ASSET_ROOT='https://huggingface.co/datasets/codepawl/quaternius-glb/reso
 const qLoader=new GLTFLoader();
 let qCatalogPromise=null;
 const qModelPromises=new Map();
+// 同一ステージ内のボス同士で同じモデルを使い回さない。
+let qBossUsedByStage=new Map();
 
 function loadQuaterniusCatalog(){
  if(!qCatalogPromise){
@@ -531,18 +533,33 @@ function qRecordScore(record,stage,role,type){
   if(slug.includes('ultimatemonster')||slug.includes('animatedmonster')||slug.includes('monster'))score+=100;
   if(/dragon|demon|golem|beast|monster|ogre|troll/.test(title))score+=35;
  }
+ if(role==='boss'){
+  // ボスは雑魚向けの一般兵より、隊長・重装兵・大型怪物を優先する。
+  const bossTerms=type==='brute'
+   ? /captain|chief|brute|heavy|ogre|troll|giant|berserk|beast|armored/.test(title)
+   : type==='warMech'
+    ? /admiral|marshal|knight|champion|warrior|jarl|commander|guardian|elite|golem/.test(title)
+    : /king|lord|rex|dragon|demon|tyrant|overlord|boss|colossus|ancient|monster/.test(title);
+  if(bossTerms)score+=65;
+  if(/soldier|grunt|basic|worker|villager|peasant/.test(title))score-=35;
+ }
  if(record.clips&&record.clips.length)score+=5;
  return score;
 }
 async function findQuaterniusRecord(stage,role,type){
  const catalog=await loadQuaterniusCatalog();
  if(!catalog.length)return null;
- const ranked=catalog.map(r=>({r,score:qRecordScore(r,stage,role,type)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const used=role==='boss'?(qBossUsedByStage.get(stage)||new Set()):null;
+ let ranked=catalog.map(r=>({r,score:qRecordScore(r,stage,role,type)})).filter(x=>x.score>0&&(!used||!used.has(x.r.files?.engine||x.r.files?.web||x.r.id))).sort((a,b)=>b.score-a.score);
  if(ranked.length){
   const best=ranked[0].score;
-  const pool=ranked.filter(x=>x.score>=best-12);
-  if(role==='boss')return pool[0].r;
-  return pool[Math.floor(Math.random()*Math.min(pool.length,8))].r;
+  const pool=ranked.filter(x=>x.score>=best-(role==='boss'?28:12));
+  const chosen=role==='boss'?pool[Math.floor(Math.random()*Math.min(pool.length,5))].r:pool[Math.floor(Math.random()*Math.min(pool.length,8))].r;
+  if(role==='boss'){
+   if(!qBossUsedByStage.has(stage))qBossUsedByStage.set(stage,new Set());
+   qBossUsedByStage.get(stage).add(chosen.files?.engine||chosen.files?.web||chosen.id);
+  }
+  return chosen;
  }
  // Explicit known, verified dinosaur paths are a last-resort fallback.
  if(stage===4){
@@ -713,6 +730,7 @@ function updateThemedGrunt(e,dt,dx,dz,d){
 
 function createStage(index){
  activeStage=index;const s=stages[index];
+ qBossUsedByStage.delete(index);
 
  enemies=[];obstacles=[];obstacleMeshes=[];bullets=[];particles=[];
  missiles=[];hostileShots=[];bossEffects=[];drops=[];
@@ -1081,14 +1099,14 @@ function spawnBoss(type){
 
  e.bossTheme=activeStage;
  enemies.push(e);bossEnemy=e;
- if(activeStage===4){
-  // 恐竜ステージは種別ごとのQuaterniusモデルを使い分ける。
-  const bossModelType=type==='final'?'Trex':type==='brute'?'Triceratops':'Apatosaurus';
+ if(activeStage>0){
+  // ステージ2～6は全てQuaterniusモデルをボスにも適用する。
+  // 雑魚と同じモデルを避け、ボス役割・ボス種別に応じて別モデルを選ぶ。
+  const bossModelType=activeStage===4
+   ? (type==='final'?'Trex':type==='brute'?'Triceratops':'Apatosaurus')
+   : type;
   attachQuaterniusVisual(e,'boss',bossModelType);
  }
- // それ以外のステージでは、手作りのボス造形を残す。
- // 雑魚と同じ海賊スケルトン等に置き換わらず、重装型・大型型・最終形態を
- // それぞれ別シルエットで見分けられる。
 
  phase=type==='brute'?'midboss1':type==='warMech'?'midboss2':'final';
  $('#bossHud').style.display='block';updateBossHUD();
